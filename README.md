@@ -1,69 +1,45 @@
-# Чтение вместе · редактор таймлайнов
+# Quran Timeline Editor
 
-Локальный редактор таймингов чтения Корана на React, TypeScript и Node.js. Откройте готовый JSON, прослушайте запись, уточните границы слов и сохраните исправления.
+[English](README.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-Если у вас есть только аудиозапись суры, создайте JSON с таймингами с помощью [Quran Aligner](https://github.com/bubaew95/Quran_Aligner). Для редактирования готового файла Python и модель распознавания не требуются.
+Edit Quran recitation timestamps locally with React, TypeScript and Node.js. Listen to a recording, adjust word boundaries on a waveform and save the corrected JSON. The editor updates ayah and letter times as you work.
 
-[![Поддержать проект](docs/donate.png)](https://pay.cloudtips.ru/p/bf41e0ba)
+Starting with audio alone? Generate the timeline with [Quran Aligner](https://github.com/bubaew95/Quran_Aligner). Editing an existing file requires no Python installation or speech model.
 
-![Редактор](docs/editor.png)
+[![Support the project](docs/donate.png)](https://pay.cloudtips.ru/p/bf41e0ba)
 
-## Что умеет
+![Timeline editor](docs/editor.png)
 
-- Открывает список таймлайнов из `output/` и даёт переключаться между сурами.
-- Играет запись из `input/audio/`, рисует увеличенную волну и отмечает границы аятов.
-- Зумит волну от 1x до 64x, прокручивает её перетаскиваемой полосой и колесом с `Shift`/горизонтальным трекпадом.
-- Позволяет выделить на волне диапазон прослушивания, проиграть его, зациклить, приблизить кнопкой **ПРИБЛИЗИТЬ** и сбросить.
-- Фиксирует выделенный диапазон за выбранным словом кнопкой **ПРИМЕНИТЬ К СЛОВУ** и обновляет `startMs`/`endMs` слова и аята.
-- Подсвечивает текущее слово при воспроизведении и автоматически прокручивает страницу в режиме **СЛЕДИТЬ ЗА ЧТЕНИЕМ**.
-- При выборе слова синхронизирует с ним верхний таймлайн, часы и диапазон; все времена показываются с точностью до сотых.
-- По клику на слово открывает панель **ИСПРАВЛЕНИЕ** с точными временами начала и конца.
-- Меняет границы слова кнопками `−` / `+` (10 мс, с `Shift` — 100 мс), клавишами и кнопками **СЮДА**, которые берут текущее положение плейхэда.
-- Времена **НАЧАЛО** / **КОНЕЦ** можно вводить вручную: `0:18.88`, `18.88`, `1:02:03.45`, `18880ms`. `Enter` или уход из поля применяют значение, `Esc` отменяет ввод.
-- Пока введённое значение не применено, нижняя панель показывает **ВРЕМЯ НЕ ПРИМЕНЕНО**, а **Сохранить** уже доступен.
-- Пересчитывает границы аята, подгоняет время букв и сохраняет всё обратно в тот же JSON.
-- Показывает количество несохранённых правок, умеет сохранить файл или отбросить изменения.
-- Защищает файл от параллельной перезаписи: сохраняет только если файл на диске не изменился с момента загрузки.
+## Quick start
 
-![Ручной ввод времени](docs/editor-editable.png)
-
-## Требования
-
-- Node.js 20.19+ или 22.12+.
-- FFmpeg в `PATH` — нужен только для расчёта формы волны.
-- Локальные аудиофайлы в `input/audio/` (`78.mp3`, `79.mp3`, …). Если локального файла нет, плеер попробует открыть `recording.url` из JSON, но волны в этом случае не будет.
-- Сгенерированные таймлайны в `output/`. Файлы `*_review.json` намеренно не показываются.
-
-## Быстрый старт
-
-Из корня клонированного репозитория выполните команды в Bash или Zsh.
+Use Node.js 20.19+ or 22.12+ and npm. Install FFmpeg on your `PATH` for waveform rendering. Run these commands in Bash or Zsh from the repository root.
 
 ```sh
 npm ci
 mkdir -p output input/audio
 ```
 
-Положите [основной файл таймингов](#формат-json) в `output/surah_78.json`, а соответствующую запись в `input/audio/78.mp3`. Замените 78 номером своей суры. Данные и резервные копии исключены из Git. Входной шаблон текста и отчёт о распознавании для правки не подходят.
+Place the main JSON in `output/surah_78.json` and the matching recording in `input/audio/78.mp3`. Substitute your surah number. The editor ignores `*_review.json` reports. Text templates lack timings. Without local audio, the player tries `recording.url`, but the waveform needs a local file.
 
 ```sh
 npm run dev
 ```
 
-Откройте адрес, который напечатает Vite (по умолчанию <http://127.0.0.1:5173>). Сервер слушает только `127.0.0.1`.
+Open the URL Vite prints, normally [127.0.0.1:5173](http://127.0.0.1:5173). The interface is in Russian. It selects the first word automatically. On narrow screens scroll down to the correction panel.
 
-При первом открытии приложение само выбирает первый аят и первое слово, чтобы сразу показать панель коррекции. На узком экране плеер остаётся в начале страницы, а панель коррекции находится ниже — к ней можно прокрутить.
+### Make your first correction
 
-<p><img src="docs/editor-mobile.png" alt="Мобильный вид" width="320"></p>
+1. Choose a surah and click a word. Press `P` to hear it.
+2. Drag the selection handles. Use **ЦИКЛ** to loop and **ПРИБЛИЗИТЬ** to zoom in. Click **ПРИМЕНИТЬ К СЛОВУ** to apply the range. Selecting alone only previews it.
+3. Listen to the surrounding words. Click **Сохранить** to write the original file or **Сбросить** to discard unsaved changes. There is no step-by-step undo.
 
-### Первая правка
+![Manual time entry](docs/editor-editable.png)
 
-1. Выберите суру и нажмите на слово. Клавишей `P` прослушайте его.
-2. Приблизьте волну, перетащите границы выделения и включите **ЦИКЛ**. Когда фрагмент совпадёт со словом, нажмите **ПРИМЕНИТЬ К СЛОВУ**. Можно также ввести начало и конец вручную.
-3. Проверьте звучание соседних слов. Нажмите **Сохранить** или `Ctrl+S` / `⌘S`. Исправления запишутся в исходный JSON. **Сбросить** отменяет несохранённые изменения.
+<p><img src="docs/editor-mobile.png" alt="Mobile layout" width="320"></p>
 
-### Общие файлы с Quran Aligner
+### Share files with Quran Aligner
 
-Если вы клонировали [Quran Aligner](https://github.com/bubaew95/Quran_Aligner) и редактор в одну родительскую папку, можно работать с результатами генератора без копирования. Команды ниже предполагают, что папка генератора называется `Quran_Aligner`. Выполните их из корня редактора после `npm ci`.
+If the repositories are siblings, run this after `npm ci` instead of the usual launch. Adjust the paths if the generator folder has a different name.
 
 ```sh
 export QURAN_TIMELINE_OUTPUT_DIR="$PWD/../Quran_Aligner/output"
@@ -71,26 +47,20 @@ export QURAN_TIMELINE_AUDIO_DIR="$PWD/../Quran_Aligner/input/audio"
 npm run dev
 ```
 
-Для другого расположения укажите свои абсолютные пути. Переменные действуют в текущем терминале. Чтобы вернуться к стандартным путям, остановите сервер, выполните `unset QURAN_TIMELINE_OUTPUT_DIR QURAN_TIMELINE_AUDIO_DIR` и запустите его снова.
+**Saving edits changes the generator's output directly.** Regenerating the same file overwrites those edits. To switch back, stop the server, run `unset QURAN_TIMELINE_OUTPUT_DIR QURAN_TIMELINE_AUDIO_DIR` and restart.
 
-**При общей папке редактор изменяет результат генератора напрямую.** Повторная генерация с тем же именем заменит правки. Для независимой копии используйте обычные папки редактора.
-
-### Сборка и запуск без Vite
+### Run a production build locally
 
 ```sh
 npm run build
 npm start
 ```
 
-Адрес по умолчанию — <http://127.0.0.1:4173>. Порт можно изменить через `PORT`, интерфейс — через `HOST`.
+Open [127.0.0.1:4173](http://127.0.0.1:4173). Rebuild after changing `src/`. Keep the server on localhost because the API can write files without authentication.
 
-> `npm start` не пересобирает проект. После изменений в `src/` снова выполните `npm run build`.
+## Supported JSON
 
-## Формат JSON
-
-Редактор принимает один JSON-объект на файл в кодировке UTF-8. Используйте основной результат [Quran Aligner](https://github.com/bubaew95/Quran_Aligner) или подготовьте файл той же структуры. В корне должны находиться поля самой суры, без обёрток `surah` или `timeline`.
-
-Ниже приведён рабочий пример для первого аята суры 78. В нём `verseCount` равен 1, поскольку в файл включён только один аят. Чтобы попробовать его отдельно, сохраните JSON как `output/example_78.json`. Перейдите к **18,882 с** в записи, чтобы услышать первое слово.
+Save one UTF-8 object per file, with no `surah` or `timeline` wrapper. This example includes one ayah, so `verseCount` is 1. Save it as `output/example_78.json` and seek to 18.882 seconds in the matching recording.
 
 ```json
 {
@@ -140,156 +110,88 @@ npm start
 }
 ```
 
-### Поля и правила сохранения
+### Save requirements
 
-| Поле | Что указать |
+| Field | Rule |
 | --- | --- |
-| `id`, `verseCount` | Целый номер суры от 1 до 114. Если задано количество аятов, оно должно совпадать с длиной `verses`. |
-| `name`, `nameArabic`, `reciter`, `dataset` | Название суры на двух языках, имя чтеца и сведения об источнике текста. Сохраняйте эти метаданные из генератора. Сервер не требует их для сохранения. |
-| `recording` | Обязательны `kind: "audio"`, строка `url` и целое число `offsetMs`. Позиция в записи равна времени в JSON плюс смещение. Даже при локальном аудио поле `url` должно быть строкой. |
-| `verses[]` | Непустой массив аятов. У каждого есть уникальный непустой строковый `key`, целый `number`, строка `text`, границы времени и массивы `words` и `letters`. |
-| `startMs`, `endMs` | Целые миллисекунды на общей шкале записи. Аяты и слова имеют положительную длительность и идут по времени без пересечений. Паузы допустимы. Границы аята совпадают с началом первого и концом последнего слова. |
-| `words[]` | В каждом аяте нужно хотя бы одно слово. У каждого слова есть уникальный в пределах аята положительный целый `index`, границы времени и диапазон `paint`. |
-| `words[].paint` | Пара целых чисел `[начало, конец]` в кодовых точках `verse.text`. Отсчёт с нуля, конец не включается. Диапазоны непустые, идут по порядку и не пересекаются. |
-| `letters[]` | Массив обязателен. Если таймингов букв нет, допустимо `"letters": []`. Время каждой буквы должно лежать внутри интервала её слова. |
-| `letters[].wordOccurrence` | Позиция слова в массиве `words` с нуля. В примере `0` указывает на первое слово с `index: 1`. |
-| `letters[].paint`, `letters[].ownsSound` | Непустой массив диапазонов внутри `paint` слова, например `[[0, 2]]`. Значение `true` означает самостоятельный звук, `false` — общий интервал с соседней буквой. |
+| `id`, `verseCount` | Integer surah number from 1 to 114. If supplied, the count must equal the length of `verses`. |
+| `name`, `nameArabic`, `reciter`, `dataset` | Keep the names, reciter and text source. The server allows saving without these fields. |
+| `recording` | Set `kind` to `audio`, `url` to a string even with local audio, and `offsetMs` to an integer. Audio position equals timeline time plus offset. |
+| `verses[]` | Nonempty array. Each ayah needs a unique nonempty string `key`, integer `number`, string `text`, boundaries, `words` and `letters`. |
+| `startMs`, `endMs` | Integer milliseconds. Ayahs and words have positive durations, run in order and cannot overlap. Gaps are allowed. Each ayah starts and ends with its first and last word. |
+| `words[]` | At least one word per ayah. Each has a unique positive integer `index` within the ayah, time boundaries and a `paint` pair. |
+| `words[].paint` | Nonempty ordered, non-overlapping ranges in Unicode code points of `verse.text`. Start at zero and exclude the end. Count spaces and diacritics. |
+| `letters[]` | Required array, possibly empty. Each letter must fit within its word in time and text. |
+| `wordOccurrence`, `ownsSound`, `paint` | Each letter references a zero-based position in `words`. `ownsSound` is a boolean, false for a shared sound. `paint` is a nonempty array of ranges such as `[[0, 2]]`. |
 
-В примере `Array.from(verse.text).slice(0, 5).join("")` возвращает «عَمَّ». Пробелы и огласовки участвуют в подсчёте. Диапазоны букв, как и слов, отсчитываются от начала аята.
+For example, `Array.from(verse.text).slice(0, 5).join("")` returns “عَمَّ”. All ranges start from the beginning of the ayah.
 
-**Ограничение для повторов.** Если чтец повторяет слова, Quran Aligner может создать несколько записей с одинаковым `index` или `paint`. Редактор проверяет структуру при сохранении и отклонит такой файл, даже если его удалось открыть. Точные правила приведены в функции `validateTimeline` в [server/api.mjs](server/api.mjs).
+**Repeated words:** Quran Aligner can export repeated indices or text ranges. The editor rejects those on save even if the file opens. See `validateTimeline` in [server/api.mjs](server/api.mjs).
 
-## Как это работает с файлами
+## Waveform and timing
 
-`server/api.mjs` — небольшой локальный API, который Vite подключает как middleware, а `server/index.mjs` использует в собранной версии.
+- Zoom from 1× to 64× with `−` and `+`. **ВЕСЬ** resets the view. Pan with the scrollbar, horizontal trackpad or Shift + wheel. Shift + click extends the range.
+- Edit **НАЧАЛО** (start) and **КОНЕЦ** (end) with `0:18.88`, `18.88`, `1:02:03.45` or `18880ms`. Press Enter, leave the field or save to apply. Escape cancels. **СЮДА** uses the playhead.
+- Adjacent words that touch share a boundary. Moving it also changes the neighbor. The editor preserves gaps, limits overlaps and asks for confirmation when clamping a range. Minimum editable duration is 10 ms.
+- The editor adjusts letter intervals and ayah boundaries while preserving text and `paint`. It does not rerun alignment.
 
-| Метод | Адрес | Назначение |
-| --- | --- | --- |
-| `GET` | `/api/timelines` | Список JSON-файлов с метаданными и информацией об аудио |
-| `GET` | `/api/timelines/:file` | JSON таймлайна и SHA-256 его текущего содержимого |
-| `PUT` | `/api/timelines/:file` | Проверка и атомарная запись исправленного JSON |
-| `GET` | `/api/audio/:file` | Локальное аудио с поддержкой Range; иначе редирект на `recording.url` |
-| `GET` | `/api/peaks/:file` | Пики волны, посчитанные через FFmpeg |
+![Zoom](docs/waveform-zoom.png)
+![Selection](docs/waveform-range.png)
+![Apply a range](docs/waveform-apply.png)
+![Detail at 64×](docs/waveform-letters.png)
 
-При сохранении:
+## Shortcuts
 
-1. Проверяется `baseHash` — если файл изменился на диске, вернётся `409 Conflict`, а изменения останутся в редакторе.
-2. Проверяется структура: границы аятов, слов и букв, `paint`-диапазоны, порядок слов, отсутствие пересечений.
-3. Создаётся резервная копия в `output/.backups/` (хранятся последние 30 копий на файл).
-4. JSON записывается во временный файл рядом и переименовывается поверх исходного. Форматирование сохраняется: 2 пробела, завершающий перевод строки.
-
-## Волна, зум и диапазон прослушивания
-
-- Волна занимает 180 px по высоте (150 px на мобильном) и использует пики с разрешением 32 768 точек.
-- Кнопки `−` / `+` меняют зум: 1x, 2x, 4x, 8x, 16x, 32x, 64x; **ВЕСЬ** возвращает весь таймлайн. При зуме появляется полоса прокрутки, которую можно тянуть мышью; также работают `Shift+wheel`, горизонтальный трекпад и стрелки на полосе.
-- При выборе слова диапазон автоматически выставляется по его текущим границам. Потяните маркеры начала/конца, чтобы выбрать новые границы; `Shift+click` расширяет диапазон до места клика.
-- В строке диапазона показываются точные границы, длительность в секундах и кнопки **ПРОИГРАТЬ**, **ЦИКЛ**, **ПРИБЛИЗИТЬ** и очистка.
-- **ПРИБЛИЗИТЬ** подбирает зум так, чтобы диапазон было удобно видеть, и центрирует его.
-- Сам по себе диапазон только выбирает фрагмент для прослушивания. Чтобы зафиксировать его за выбранным словом, нажмите **ПРИМЕНИТЬ К СЛОВУ**.
-- **ПРИМЕНИТЬ К СЛОВУ** записывает начало и конец диапазона в `НАЧАЛО`/`КОНЕЦ` выбранного слова, подгоняет время его букв и пересчитывает границы аята. Если слово первое или последнее, границы аята становятся его границами; в противном случае `verse.startMs`/`verse.endMs` пересчитываются по первому и последнему слову.
-- Если диапазон выходит за допустимые границы соседних слов, редактор попросит подтвердить ограниченный результат и покажет фактические значения.
-
-![Зум волны](docs/waveform-zoom.png)
-
-![Выделение диапазона](docs/waveform-range.png)
-
-![Применение диапазона к слову](docs/waveform-apply.png)
-
-На максимальном зуме 64x можно выделить совсем короткий фрагмент — например, 0.58 секунды:
-
-![Короткий фрагмент на 64x](docs/waveform-letters.png)
-
-## Модель правки времени
-
-- Панель меняет выбранное слово и при необходимости общие границы с соседями. Текст, `paint` и структура аятов не затрагиваются.
-- Клик по слову синхронизирует верхний таймлайн, часы и диапазон с его текущими границами; после **ПРИМЕНИТЬ К СЛОВУ** все значения обновляются вместе.
-- **ПРИМЕНИТЬ К СЛОВУ** переносит выделенный диапазон в `НАЧАЛО`/`КОНЕЦ` выбранного слова. Границы аята (`startMs`/`endMs`) пересчитываются автоматически; результат виден в заголовке аята и в уведомлении.
-- Поля `НАЧАЛО` / `КОНЕЦ` — текстовые. Принимаются `m:ss.cc`, `h:mm:ss.cc`, просто секунды, а также `ms`/`s`. Значение округляется до миллисекунд и ограничивается допустимым диапазоном; неверный формат подсвечивается красным и откатывается при уходе из поля.
-- Ввод не применяется на каждый символ: сначала нужно нажать `Enter`, уйти из поля или нажать **Сохранить**. Это позволяет спокойно набирать время.
-- Если слово вплотную примыкает к предыдущему, изменение `НАЧАЛО` двигает общую границу: конец предыдущего слова тоже меняется. Аналогично `КОНЕЦ` двигает начало следующего слова.
-- Если между словами была пауза, она сохраняется. Слово нельзя растянуть на соседнее: граница ограничивается началом/концом соседа.
-- Буквы затронутых слов обрезаются или растягиваются так, чтобы остаться внутри слова. Первая буква начинается вместе со словом, последняя заканчивается вместе с ним.
-- Начало и конец аята пересчитываются по первому и последнему слову.
-- Учитывается `recording.offsetMs`: позиция в аудио = время таймлайна + смещение.
-- Минимальная длина слова — 10 мс. Правка не даст создать вывернутый или нулевой интервал.
-- Если диапазон выходит за границы соседних слов, **ПРИМЕНИТЬ К СЛОВУ** покажет подтверждение; для больших сдвигов сначала поправьте соседние слова.
-
-## Горячие клавиши
-
-| Клавиши | Действие |
+| Keys | Action |
 | --- | --- |
-| `←` / `→` | Предыдущее / следующее слово (в порядке времени) |
-| `[` / `]` | Начало слова на −10 / +10 мс; с `Shift` — на 100 мс |
-| `,` / `.` | Конец слова на −10 / +10 мс; с `Shift` — на 100 мс |
-| `S` / `E` | Поставить начало / конец в текущую позицию плейхэда |
-| `P` | Проиграть выбранное слово |
-| `Space` | Воспроизведение / пауза |
-| `Enter` | В поле времени: применить введённое значение |
-| `⌘S` / `Ctrl+S` | Сохранить файл (поле времени при этом применяется автоматически) |
-| `Esc` | Закрыть панель коррекции или отменить ввод в поле времени |
-| `F` | Включить / выключить слежение |
+| `←` / `→` | Previous / next word |
+| `[` / `]` | Move start by −10 / +10 ms, or 100 ms with Shift |
+| `,` / `.` | Move end by −10 / +10 ms, or 100 ms with Shift |
+| `S` / `E` | Set start / end at playhead |
+| `P` / `Space` | Play word / toggle playback |
+| `Enter` / `Esc` | Apply input / cancel input or close panel |
+| `Ctrl+S` / `⌘S` | Save including pending input |
+| `F` | Toggle automatic scrolling |
 
-Если фокус находится на волне: `←` / `→` перематывают на 5 секунд, с `Shift` — на 1 секунду; `+` / `-` меняют зум, `0` сбрасывает его. На полосе прокрутки работают стрелки, `Home` и `End`.
+With the waveform focused, arrows seek 5 seconds or 1 second with Shift. Use `+`, `-` and `0` to zoom or reset. The scrollbar accepts arrows, Home and End.
 
-## Настройки окружения
+## Local API and backups
 
-| Переменная | По умолчанию | Назначение |
+The Vite middleware and standalone server share [server/api.mjs](server/api.mjs).
+
+| Route | Result |
+| --- | --- |
+| `GET /api/timelines` | Available files and audio metadata |
+| `GET /api/timelines/:file` | Timeline and SHA-256 hash |
+| `PUT /api/timelines/:file` | Save a request containing `baseHash` and `timeline` |
+| `GET /api/audio/:file` | Local audio with Range support or redirect to the recording URL |
+| `GET /api/peaks/:file` | Waveform peaks calculated by FFmpeg |
+
+If the file changed on disk, the server returns `409 Conflict`. Note your edits before reloading. On successful validation, it backs up the old file, keeps the latest 30 copies per file and atomically replaces the JSON.
+
+## Configuration
+
+| Variable | Default | Purpose |
 | --- | --- | --- |
-| `QURAN_TIMELINE_OUTPUT_DIR` | `output` | Папка с JSON-таймлайнами |
-| `QURAN_TIMELINE_AUDIO_DIR` | `input/audio` | Папка с локальным аудио |
-| `QURAN_TIMELINE_BACKUP_DIR` | `<output>/.backups` | Папка резервных копий |
-| `FFMPEG_PATH` | `ffmpeg` | Путь к FFmpeg |
-| `PORT` | `4173` | Порт `npm start` |
-| `HOST` | `127.0.0.1` | Интерфейс `npm start` |
+| `QURAN_TIMELINE_OUTPUT_DIR` | `output` | Timeline directory |
+| `QURAN_TIMELINE_AUDIO_DIR` | `input/audio` | Audio directory |
+| `QURAN_TIMELINE_BACKUP_DIR` | `<output>/.backups` | Backup directory |
+| `FFMPEG_PATH` | `ffmpeg` | Executable path |
+| `PORT` | `4173` | Port for `npm start` |
+| `HOST` | `127.0.0.1` | Bind address for `npm start` |
 
-Пути читаются в обоих режимах при запуске сервера. `PORT` и `HOST` относятся к `npm start`. У API есть доступ на запись без авторизации, поэтому оставляйте сервер на локальном интерфейсе.
+Restart after changing paths. If the list is empty, check the directory and use a filename like `surah_78.json` without spaces. For missing peaks, run `ffmpeg -version` and check for `78` or `078` with an MP3, WAV, M4A, AAC, OGG, Opus or FLAC extension. Playback depends on browser support.
 
-## Если что-то пошло не так
+To restore a backup, stop the server, copy the current JSON to a safe location and restore the chosen backup under the original filename. Restart the server.
 
-- **Список пуст.** Проверьте выбранную папку, нажмите **Перечитать файлы**. JSON должен лежать прямо в ней. Используйте имя вроде `surah_78.json` без пробелов. Нужен объект с `id`, `recording` и `verses` с таймингами слов и букв.
-- **Нет волны.** Выполните `ffmpeg -version` и проверьте локальную запись. Редактор ищет её по номеру суры (`78` или `078`) и имени из URL. Поддерживаются расширения MP3, WAV, M4A, AAC, OGG, Opus и FLAC. Воспроизведение зависит от браузера.
-- **Конфликт при сохранении.** Зафиксируйте свои изменения отдельно, перечитайте актуальный файл и повторите нужные правки. Перезагрузка может удалить несохранённые изменения.
-- **Восстановление.** Остановите редактор, сохраните копию текущего JSON и скопируйте нужную версию из каталога резервных копий под исходным именем в папку таймлайнов. Запустите редактор снова.
+## Development and tests
 
-## Тесты
+The server lives in `server/`. The React UI is in `src/components/`, audio playback in `src/hooks/` and time parsing, editing and API access in `src/lib/`. Vitest covers timing constraints, edits, time formats, backups and API conflicts.
 
 ```sh
 npm test
 ```
 
-Покрыты:
+## License
 
-- пересчёт границ слов, аятов и букв;
-- разбор ручного ввода времени (`m:ss.cc`, `h:mm:ss.cc`, секунды, `ms`/`s`);
-- форматирование длительности выделенного диапазона;
-- сохранение пауз и запрет пересечений;
-- ограничения по длительности записи и `offsetMs`;
-- счётчик несохранённых правок и `Сбросить`;
-- API: список, загрузка, сохранение, конфликт хэшей, отказ при некорректном JSON, path traversal, редирект аудио.
-
-## Структура
-
-```text
-timeline-editor/
-├─ server/
-│  ├─ api.mjs          # API, проверка JSON, сохранение, аудио, пики
-│  └─ index.mjs        # production-сервер со статикой
-├─ src/
-│  ├─ components/      # шапка, волна, плеер, аяты, панель коррекции
-│  ├─ hooks/           # HTMLAudioElement и плейхэд
-│  ├─ lib/
-│  │  ├─ timeline.ts   # математика границ слова/аята/букв
-│  │  ├─ editorState.ts# reducer и несохранённые правки
-│  │  ├─ api.ts        # клиент API
-│  │  └─ time.ts       # форматирование времени
-│  └─ App.tsx
-├─ tests/              # Vitest: логика + API
-└─ public/fonts/       # Amiri Quran, Cormorant Garamond (SIL OFL)
-```
-
-## Ограничения
-
-- Редактор не перезапускает акустическое выравнивание и не меняет текст; он исправляет уже готовые интервалы.
-- Нет пошаговой отмены. `Сбросить` возвращает к последнему загруженному/сохранённому состоянию.
-- Форма волны требует локальный файл и FFmpeg. Для записей только по URL плеер работает, но волна показывается пустой.
-- Проверка структуры рассчитана на текущую схему Renderer (`words`, `letters`, `paint`, `wordOccurrence`). При смене схемы нужно обновить `validateTimeline` в `server/api.mjs`.
+The project's original code uses the [MIT License](LICENSE). [Amiri Quran](public/fonts/OFL-AmiriQuran.txt) and [Cormorant Garamond](public/fonts/OFL-CormorantGaramond.txt) retain their SIL Open Font Licenses. Texts and recordings remain subject to their own terms.
